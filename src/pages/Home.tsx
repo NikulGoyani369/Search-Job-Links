@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useJobSearch } from '../hooks/useJobSearch';
 
 const defaultLinks = [
     { name: 'LinkedIn', url: 'https://www.linkedin.com/jobs/search/?geoId=101282230', icon: '💼', tags: 'linkedin network social business connections corporate global general' },
@@ -79,6 +80,8 @@ const Home: React.FC<{ isAuthenticated: boolean }> = ({ isAuthenticated }) => {
         return link.name.toLowerCase().includes(term) || (link.tags || '').toLowerCase().includes(term);
     });
 
+    const { jobs, status } = useJobSearch(filter, isAuthenticated);
+
     const visibleLinks = isAuthenticated ? filteredLinks : filteredLinks.slice(0, 8);
 
     return (
@@ -129,6 +132,45 @@ const Home: React.FC<{ isAuthenticated: boolean }> = ({ isAuthenticated }) => {
                         </div>
                     )}
                 </div>
+
+                {isAuthenticated && filter.trim().length >= 2 && (
+                    <section style={{ marginTop: '2.5rem' }}>
+                        <h2 style={{ color: 'var(--text-main)', fontSize: '1.4rem', marginBottom: '1rem' }}>
+                            Live jobs for &ldquo;{filter.trim()}&rdquo;
+                        </h2>
+                        {status === 'loading' && <p style={{ color: 'var(--text-muted)' }}>Searching jobs...</p>}
+                        {status === 'error' && (
+                            <p style={{ color: '#e25555' }}>Could not load live jobs right now. The portals above still work.</p>
+                        )}
+                        {status === 'done' && jobs.length === 0 && (
+                            <p style={{ color: 'var(--text-muted)' }}>No live jobs found. Try the portals above or a different keyword.</p>
+                        )}
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1rem' }}>
+                            {jobs.map((job) => (
+                                <a
+                                    key={job.id}
+                                    href={job.url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    style={{
+                                        display: 'block', padding: '1rem 1.2rem', borderRadius: '14px', textDecoration: 'none',
+                                        background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)',
+                                        color: 'var(--text-main)',
+                                    }}
+                                >
+                                    <div style={{ fontWeight: 600, marginBottom: '0.3rem' }}>{job.title}</div>
+                                    <div style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>{job.company}</div>
+                                    <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginTop: '0.4rem' }}>
+                                        {job.remote ? '🌍 ' : '📍 '}{job.location}
+                                    </div>
+                                    <div style={{ fontSize: '0.75rem', marginTop: '0.6rem', color: 'var(--brand-primary)' }}>
+                                        {job.source} &rarr; Apply
+                                    </div>
+                                </a>
+                            ))}
+                        </div>
+                    </section>
+                )}
             </main>
         </div>
     );
