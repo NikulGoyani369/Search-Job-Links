@@ -4,14 +4,14 @@ import { NavLink, Link } from 'react-router-dom';
 const Sidebar: React.FC<{ handleLogout: () => void }> = ({ handleLogout }) => {
     return (
         <aside className="sidebar">
-            <div className="logo">
+            <Link to="/home" className="logo" style={{ textDecoration: 'none', color: 'inherit' }}>
                 <span className="logo-icon">💠</span> JobLink
-            </div>
+            </Link>
             <nav className="side-nav">
                 <NavLink to="/dashboard" end className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
                     <i>⊞</i> Dashboard
                 </NavLink>
-                <Link to="/" className="nav-item">
+                <Link to="/home" className="nav-item">
                     <i>🔍</i> Search
                 </Link>
                 <NavLink to="/networking" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
